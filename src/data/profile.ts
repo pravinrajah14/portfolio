@@ -108,7 +108,7 @@ export const profile = {
         "Cross-validated cycles and DRAM traffic against Timeloop's mapping search, hitting an exact traffic match.",
         "Cut real-GPU step-latency error from 500% to 7% via calibrated compute-efficiency and overhead corrections.",
       ],
-      link: "https://github.com/pravinrajah14/accel-sim",
+      link: "https://github.com/pravinrajah14/sim-exploration",
       tools: ["Python", "PyTorch", "CUDA"],
       preview: "systolic",
     },

@@ -153,4 +153,4 @@ Most of these errors come from the same place: my model treats a GPU like a gene
 
 *A note on the name: this project used to be called accel-sim. I renamed it to sim_exploration after finding out Accel-Sim is already a well-known GPU simulator.*
 
-The code, the scoreboard, and every raw measurement are in the [sim_exploration repo](https://github.com/pravinrajah14/accel-sim).
+The code, the scoreboard, and every raw measurement are in the [sim_exploration repo](https://github.com/pravinrajah14/sim-exploration).

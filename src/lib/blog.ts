@@ -45,7 +45,7 @@ export type ResearchProject = {
 export const PROJECTS: Record<string, ResearchProject> = {
   "sim_exploration": {
     name: "sim_exploration",
-    repo: "https://github.com/pravinrajah14/accel-sim",
+    repo: "https://github.com/pravinrajah14/sim-exploration",
     active: true,
     status: "Phase 0: baseline and scoreboard, before building a GPU-native model.",
   },
