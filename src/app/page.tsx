@@ -3,6 +3,8 @@ import Nav from "@/components/sections/Nav";
 import Work from "@/components/Work";
 import Project from "@/components/Project";
 import { profile } from "@/data/profile";
+import { getActiveProjects, activeRepoLinks } from "@/lib/projects";
+import { projectHref } from "@/lib/blog";
 
 function SectionLabel({ title }: { title: string }) {
   return (
@@ -24,6 +26,10 @@ function Tag({ children }: { children: React.ReactNode }) {
 }
 
 export default function Page() {
+  const active = getActiveProjects();
+  const activeLinks = activeRepoLinks();
+  const otherProjects = profile.projects.filter((p) => !activeLinks.has(p.link));
+
   return (
     <>
       <Nav />
@@ -46,6 +52,14 @@ export default function Page() {
           </p>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm mb-8">
+            {active.length > 0 && (
+              <a
+                href="#active"
+                className="text-black border-b border-black/40 hover:border-black transition-colors pb-0.5"
+              >
+                Active projects
+              </a>
+            )}
             <a
               href="#experience"
               className="text-black border-b border-black/40 hover:border-black transition-colors pb-0.5"
@@ -123,6 +137,24 @@ export default function Page() {
           </div>
         </section>
 
+        {/* Active projects */}
+        {active.length > 0 && (
+          <section id="active" className="pb-16">
+            <SectionLabel title="Active projects" />
+            <div className="grid md:grid-cols-2 gap-4">
+              {active.map((p) => (
+                <Project
+                  key={p.key}
+                  {...p.card}
+                  status={p.status}
+                  pageHref={projectHref(p.key)}
+                  postCount={p.posts.length}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Professional Experience */}
         <section id="experience" className="pb-16">
           <SectionLabel title="Experience" />
@@ -137,7 +169,7 @@ export default function Page() {
         <section id="projects" className="pb-16">
           <SectionLabel title="Projects" />
           <div className="grid md:grid-cols-2 gap-4">
-            {profile.projects.map((p, i) => (
+            {otherProjects.map((p, i) => (
               <Project key={i} {...p} />
             ))}
           </div>
