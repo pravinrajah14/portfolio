@@ -3,7 +3,7 @@ title: "sim_exploration: where it actually stands"
 date: "2026-09-26"
 project: "sim_exploration"
 stage: checkpoint
-summary: "Why I'm starting a research log, and an honest look at how well my training-step simulator predicts a real GPU: good in one spot, off by 2x or more in most others."
+summary: "Why I'm starting a research log, how my training-step simulator works, how well it really predicts a GPU, and how a baseline built from published measurements, with nothing fit to my data, got to a 6% median error."
 commit: ""
 draft: true
 ---
@@ -67,7 +67,7 @@ If compute is bigger, the layer is **compute-bound** and a bigger grid would hel
 
 A GPU isn't a systolic array, so to compare against real hardware I translate one into the model's terms. The GPU's peak matrix-multiply throughput becomes an equivalent square grid (the T4 becomes about 143×143 at 1.59 GHz), its L2 cache plays the role of on-chip memory (4 MB on the T4), and its memory bandwidth is its memory bandwidth (320 GB/s).
 
-That translation is rough, so real GPUs don't match the ideal formulas out of the box. To close the gap I added a few correction constants and tuned them against the T4 measurements: a sustained-efficiency factor (the T4 reaches about 55% of its peak on these multiplies), an occupancy penalty for oddly shaped multiplies that can't fill the whole chip, and a per-kernel launch cost. Those constants matter for everything below. They're fit to one GPU, and in a couple of places they're patching over things the model doesn't really understand yet.
+That translation is rough, so real GPUs don't match the ideal formulas out of the box. To close the gap I added a few correction constants and tuned them against the T4 measurements: a sustained-efficiency factor (set to 55% of peak), an occupancy penalty for oddly shaped multiplies that can't fill the whole chip, and a per-kernel launch cost. Those constants matter for everything below. They're fit to one GPU, and in a couple of places they're patching over things the model doesn't really understand yet.
 
 ## How I check it
 
@@ -102,7 +102,7 @@ For a 256×256 layer, the model predicts 0.035 ms for the forward pass. The GPU 
 
 *Each point is predicted time divided by measured time for one layer size. The shaded region is where the layer's weights no longer fit in the T4's 4 MB L2 cache.*
 
-Look at the backward line. From 512 to 1024 it slowly drifts from about right to a bit too fast. Then between 1024 and 1536 it jumps to 1.6× too slow and stays there. A 1536×1536 weight matrix in fp16 is 4.7 MB, just over the T4's 4 MB L2 cache, and that's exactly where a penalty term in my model kicks in for data that doesn't fit on chip. The jump says that term charges far more memory traffic than the GPU actually moves. The same pattern shows up in the chained experiments with large layers at 8192 tokens, where backward is predicted 1.7 to 3.5× too slow. It's the biggest single source of error in the scoreboard, and it's a term I never validated against anything.
+Look at the backward line. From 512 to 1024 it slowly drifts from about right to a bit too fast. Then between 1024 and 1536 it jumps to 1.6× too slow and stays there. A 1536×1536 weight matrix in fp16 is 4.7 MB, just over the T4's 4 MB L2 cache, and that's exactly where a penalty term in my model kicks in for data that doesn't fit on chip. The jump says that term charges far more memory traffic than the GPU actually moves. The same pattern shows up in the chained experiments whose layer weights don't fit in L2: at 8,192 or more tokens, backward is predicted 1.7 to 2.9× too slow. It's the biggest single source of error in the scoreboard, and it's a term I never validated against anything.
 
 ### 3. Attention: the model is too fast
 
@@ -126,29 +126,57 @@ That matters because several constants in my GPU mode were tuned so the model wo
 All of this made me want a fair comparison: how good is a model that doesn't get to tune anything to my T4 data? I built two, and wrote down how they'd work before scoring either one so I couldn't adjust them to fit the results.
 
 - **A plain roofline.** Every matrix multiply takes whichever is longer: its math at the GPU's peak speed, or its data at peak memory bandwidth. Nothing else.
-- **A research baseline** put together from published work. It splits each matrix multiply into tiles that get scheduled across the GPU's 40 cores in rounds ("waves"), the way NVIDIA's documentation describes. It counts extra memory traffic only when data actually falls out of the L2 cache. It includes the small elementwise operations around the loss (a paper called *Data Movement Is All You Need* found these take a surprisingly large share of transformer training time), plus a fixed cost for every kernel launch. The hardware numbers come from the T4's datasheet and a published set of T4 measurements.
+- **A research baseline** put together from published work. It splits each matrix multiply into tiles that get scheduled across the GPU's 40 cores in rounds ("waves"), the way NVIDIA's documentation describes. It counts extra memory traffic only when data actually falls out of the L2 cache. It includes the small elementwise operations around the loss (a paper called *Data Movement Is All You Need* found these take a surprisingly large share of transformer training time), plus a fixed cost for every kernel launch. The first version used the T4's datasheet numbers for speed and bandwidth.
 
-On the 67 rows all three models cover:
+On the 67 rows all three models cover, the first scoring looked like this:
 
 | | median error | within 2× of measured | predicted ÷ measured |
 |---|---|---|---|
 | plain roofline | 60.1% | 8 | 0.40 |
 | my current model (fitted constants) | 41.7% | 50 | 1.22 |
-| research baseline (nothing fitted) | 38.6% | **58** | 0.61 |
+| research baseline, first version | 38.6% | 58 | 0.61 |
 
-The research baseline does as well as my model overall without tuning a single number to the data, and it's clearly better on every chained experiment. My model only wins by a lot on the one experiment its constants were fit to.
+It already matched my model without tuning anything, but what stood out was *how* each one was wrong. My model's errors scatter in both directions and partly cancel out. The research baseline was too fast on 66 of 67 rows, by a steady amount: about 0.6× of the real time almost everywhere. That kind of steady error usually means the structure is right and the scale is off.
 
-What I find more interesting is *how* each one is wrong. My model's errors scatter in both directions, sometimes too fast and sometimes too slow, and partly cancel out. The research baseline is too fast on 66 of 67 rows, and by a fairly steady amount: it predicts about 0.6× of the real time almost everywhere. That kind of steady error usually means the structure is right and the scale is off. Something makes the T4 run at about 60% of what its datasheet implies. My guesses are that the T4 slows its clocks under load (it's a 70-watt card, and I never recorded clock speeds), that real memory bandwidth is below the 320 GB/s spec, or that PyTorch adds overhead around each operation.
+I could have multiplied it by one number to fix that, but that number would be fit to the same data I'm testing on, which defeats the point. So I set a rule: every change had to be justified by something other than the score (a traced operation, a fact about the benchmark code, a published measurement), and I'd keep it even if it made the score worse.
 
-I could multiply the baseline by one number to fix that, but that number would be fit to the same data I'm testing on, which defeats the point. Instead it's something to measure directly.
+## Fixing it without fitting
+
+Five changes, in order:
+
+1. **Counting the loss correctly.** Instead of guessing which GPU operations the loss uses, I traced them with PyTorch's profiler. The backward pass runs 6 operations moving 38 bytes per element, not the 3 operations and 22 bytes I'd assumed.
+2. **A benchmark detail I'd missed.** The gradient-accumulation benchmark's input doesn't track gradients, so its first layer skips one matrix multiply in the backward pass.
+3. **How the cache actually gets reused.** Tiles running at the same time share the data they read, so data that doesn't fit in L2 gets re-read once per wave, not once per row of tiles. This one made the score slightly *worse*. I kept it because it's closer to what the GPU does.
+4. **Measured speeds instead of datasheet speeds.** This was the big one. A 2019 study that benchmarked the T4 in detail (Jia et al., *Dissecting the NVIDIA Turing T4 GPU via Microbenchmarking*) measured its matrix multiplies at **41.6 TFLOP/s**, not the 65 on the datasheet, and its memory at **about 69%** of the rated bandwidth. They also found the T4 cuts its clock speed "very early" under heavy matrix math to stay within its 70-watt power limit. Those two measurements alone close almost the entire 0.6× gap, and they were made by someone else on a different machine.
+5. **Cache bandwidth as a third limit.** The same study measured the T4's L2 cache at 1,270 GB/s. It only matters for a few small operations and didn't change the overall numbers.
+
+| | median error | within 20% | within 2× | predicted ÷ measured |
+|---|---|---|---|---|
+| my current model (fitted constants) | 41.7% | 18 | 50 | 1.22 |
+| research baseline, first version | 38.6% | 0 | 58 | 0.61 |
+| **research baseline, now** | **6.2%** | **54** | **67 (all)** | **0.97** |
+
+![Predicted vs. measured time for every measurement, by experiment](/blog/sim-exploration-where-it-stands/fitted-vs-measured.png)
+
+*Each dot is one measurement. The shaded band is within 20% of the real time. Orange is my original model; blue is the research baseline after the five changes.*
+
+The research baseline now beats my original model on every experiment it covers except one (it doesn't model attention or the optimizer yet), and it doesn't have a single number tuned to my data. On the chained experiments the difference is huge: 3.1% vs. 59.7% average error on one, 6.6% vs. 92.6% on another.
+
+### What's still off
+
+Three things, and each one looks like a measurement problem rather than a modeling problem:
+
+- **The one-layer-at-a-time benchmark disagrees with the rest of my data.** Four of its layers are exactly the same workload as one point in my layer-size sweep (a single 768×768 layer on 8,192 tokens with its own loss), but the two runs measured its forward pass at 0.35 to 0.65 ms and 0.85 ms respectively. Its largest layer's forward pass came in at 1.16 ms, even though the loss alone has to move about 450 MB of data, which takes at least 1.4 ms at the T4's *datasheet* bandwidth. This is the benchmark my original model's constants were tuned to, which makes me trust that 6.7% number even less.
+- **Tiny layers still come out too fast.** PyTorch adds some overhead around every operation, and my guess of 5 µs per launch is too small. I haven't measured it yet.
+- **Two experiments that share the same four-layer chain run 20 to 30% slower than predicted,** while the others line up closely. It could be something about that particular chain, or the GPU throttling its clock harder in those Colab sessions. I never recorded clock speeds, so I can't tell which yet. One of them, the recompute experiment, also has the opposite problem in its backward pass: re-running the forward pass costs less than the model charges for it.
 
 ## What's next
 
-Most of these errors come from the same place: my model treats a GPU like a generic accelerator with one level of on-chip memory, and then patches the difference with constants fit to one GPU. The research baseline suggests a better starting point. The plan from here:
+My original model treats a GPU like a generic accelerator with one level of on-chip memory, and then patches the difference with constants fit to one GPU. The research baseline shows that modeling the GPU's actual structure, with measured speeds, works much better. The plan from here:
 
-1. **Measure the missing scale.** Short benchmarks on the T4 for sustained matrix-multiply speed, real memory bandwidth, and clock speeds under load. Those numbers go into the baseline as measurements, not fitted values.
+1. **One more T4 session to fix the measurements:** record clock speeds during every run, measure PyTorch's per-operation overhead, and re-run the one-layer-at-a-time benchmark to see if it lines up with the others.
 2. **Check the memory penalty term against Timeloop**, in the regime where data doesn't fit on chip. It's the one piece of the original model that was never validated.
-3. **Build out the GPU-specific model** from the research baseline, adding what it still leaves out (like data staying in the L2 cache from one operation to the next), and read the closest published work (NeuSight, ASPLOS 2025) before going further.
+3. **Build the GPU model out from the research baseline**, adding what it still leaves out (like data staying in the L2 cache from one operation to the next), and read the closest published work (NeuSight, ASPLOS 2025) before going further.
 4. **Test it on a second GPU**, and post the predictions here before running anything.
 
 *A note on the name: this project used to be called accel-sim. I renamed it to sim_exploration after finding out Accel-Sim is already a well-known GPU simulator.*

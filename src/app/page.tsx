@@ -46,9 +46,9 @@ export default function Page() {
           </h1>
 
           <p className="text-neutral-400 text-lg leading-relaxed max-w-lg mb-8">
-            {profile.tagline} Most recently interned on{" "}
-            <span className="text-black">AWS Resilience Hub</span>, and previously built ML
-            systems at Oracle and SAP.
+            {profile.tagline} Currently building agent policy tooling with{" "}
+            <span className="text-black">AWS AgentCore</span>; previously interned on AWS
+            Resilience Hub and built ML systems at Oracle and SAP.
           </p>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm mb-8">

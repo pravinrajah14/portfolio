@@ -14,7 +14,7 @@ const body = Inter({
 
 export const metadata = {
   title: "Pravin Rajah",
-  description: "EECS @ UC Berkeley — SWE Intern @ AWS, ML consulting at Oracle & SAP.",
+  description: "EECS @ UC Berkeley — ML consulting with AWS, former SWE intern @ AWS, ML consulting at Oracle & SAP.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

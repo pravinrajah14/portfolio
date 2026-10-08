@@ -24,7 +24,19 @@ export const profile = {
 
   experience: [
     {
-      org: "Amazon AWS",
+      org: "Amazon Web Services",
+      title: "Machine Learning Consultant",
+      location: "Berkeley, CA",
+      start: "Sep. 2026",
+      end: "Present",
+      bullets: [
+        "Building a pipeline that translates plain-English rules into validated Dogwood temporal policies for AWS AgentCore.",
+        "Designing confirm-by-example policy validation, using automated reasoning to surface loopholes and ambiguities.",
+        "Architecting an MCP-based agent testbed with an enforcement proxy that intercepts tool calls through the Dogwood engine, and an evaluation harness measuring violation and task-completion rates across policies and LLM agents.",
+      ],
+    },
+    {
+      org: "Amazon Web Services",
       title: "Software Engineering Intern",
       location: "Seattle, WA",
       start: "Jun. 2026",
@@ -75,6 +87,18 @@ export const profile = {
 
   leadership: [
     {
+      org: "UpSync Consulting",
+      title: "Technical Project Manager",
+      location: "Berkeley, CA",
+      start: "Sep. 2026",
+      end: "Present",
+      bullets: [
+        "Leading 4 consultants delivering an agent policy authoring system, owning scope, client communications, and a 10-week roadmap.",
+        "Re-scoped the engagement with AWS's agent policy team toward policy authoring after finding overlap with existing tools.",
+        "Coordinating parallel workstreams across an MCP-based agent testbed, an evaluation harness, and automated-reasoning policy analysis.",
+      ],
+    },
+    {
       org: "EECS Honor Society (HKN)",
       title: "External Vice President",
       location: "Berkeley, CA",
@@ -111,6 +135,17 @@ export const profile = {
       link: "https://github.com/pravinrajah14/sim-exploration",
       tools: ["Python", "PyTorch", "CUDA"],
       preview: "systolic",
+    },
+    {
+      name: "Decision Models for Agent Early Stopping",
+      bullets: [
+        "Built a sandboxed local agent harness logging per-step ground truth across 1,100+ coding tasks, including MBPP.",
+        "Evaluated 5 stop detectors against rule baselines on held-out tasks, with success criteria fixed before each run.",
+        "Cut model GPU time 50–60% with early stopping; a trained detector beat the agent's own judgment (AUC 0.87 vs 0.80).",
+      ],
+      link: "",
+      tools: ["Python", "PyTorch", "Ollama"],
+      preview: "stop",
     },
     {
       name: "Roadside Vehicle Headway Estimation",
@@ -170,27 +205,27 @@ export const profile = {
   ] as Proj[],
 
   skills: {
-    languages: ["C++", "Python", "Java", "TypeScript", "C", "SQL", "x86", "Rust"],
+    languages: ["Python", "C++", "C", "Java", "TypeScript", "Rust", "SQL", "x86"],
     frameworks: [
+      "PyTorch",
+      "TensorFlow",
+      "HF Transformers",
+      "scikit-learn",
+      "OpenCV",
+      "YOLO",
+      "CUDA",
+      "NumPy",
+      "LangChain",
+      "LangGraph",
+      "Ollama",
       "React",
-      "Next.js",
       "Node.js",
       "Django",
       "Flask",
       "GraphQL",
-      "LangChain",
-      "PyTorch",
-      "TensorFlow",
-      "NumPy",
-      "Pandas",
-      "scikit-learn",
-      "OpenCV",
-      "Matplotlib",
-      "Redux",
-      "Tailwind CSS",
     ],
-    databases: ["PostgreSQL", "MySQL", "DynamoDB"],
-    tools: ["Docker", "Kubernetes", "Terraform", "AWS Services", "Git"],
+    databases: ["DynamoDB"],
+    tools: ["AWS Tools", "Docker", "Kubernetes", "Terraform"],
     courses: [
       "Data Structures and Algorithms",
       "Discrete Mathematics and Probability Theory",

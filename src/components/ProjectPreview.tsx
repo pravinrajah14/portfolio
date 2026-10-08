@@ -1,4 +1,4 @@
-export type PreviewVariant = "systolic" | "kernel" | "candles" | "nodes" | "road" | "router";
+export type PreviewVariant = "systolic" | "kernel" | "candles" | "nodes" | "road" | "router" | "stop";
 
 function Road() {
   return (
@@ -171,8 +171,43 @@ function Nodes() {
   );
 }
 
+// Agent steps along a timeline, cut off at the stop decision; the steps that
+// would have run are dashed.
+function Stop() {
+  const steps = [50, 96, 142, 188, 234, 280, 326];
+  const cut = 3;
+  return (
+    <svg viewBox="0 0 400 160" className="w-full h-full">
+      <line x1="30" y1="80" x2={steps[cut] + 23} y2="80" stroke="#000" strokeOpacity="0.5" />
+      <line
+        x1={steps[cut] + 23}
+        y1="80"
+        x2="370"
+        y2="80"
+        stroke="#000"
+        strokeOpacity="0.25"
+        strokeDasharray="4 5"
+      />
+      {steps.map((x, i) => (
+        <rect
+          key={x}
+          x={x - 12}
+          y="68"
+          width="24"
+          height="24"
+          fill="#fafafa"
+          stroke="#000"
+          strokeOpacity={i <= cut ? 0.7 : 0.25}
+          strokeDasharray={i <= cut ? undefined : "3 3"}
+        />
+      ))}
+      <line x1={steps[cut] + 23} y1="38" x2={steps[cut] + 23} y2="122" stroke="#000" strokeOpacity="0.8" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
 export default function ProjectPreview({ variant }: { variant: PreviewVariant }) {
-  const Comp = { systolic: Systolic, kernel: Kernel, candles: Candles, nodes: Nodes, road: Road, router: Router }[variant];
+  const Comp = { systolic: Systolic, kernel: Kernel, candles: Candles, nodes: Nodes, road: Road, router: Router, stop: Stop }[variant];
   return (
     <div className="relative w-full aspect-[5/2] rounded-t-lg border-b border-black/10 bg-black/[0.02] overflow-hidden">
       <Comp />

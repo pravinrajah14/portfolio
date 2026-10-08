@@ -53,7 +53,8 @@ export const PROJECTS: Record<string, ResearchProject> = {
     name: "jev-gate",
     repo: "https://github.com/pravinrajah14/jev-exploration",
     active: true,
-    status: "Open: expert purity is unsolved, and hard routing sends the abstain rate from 4% to 81%.",
+    status:
+      "A decision head trained on agent states beat rule-based early stopping by about 3 points on fresh tasks; off-the-shelf decision models, including Open-Jev-2B, did not. In the router, expert purity is still unsolved.",
   },
   "roadside-headway": {
     name: "roadside-headway",
