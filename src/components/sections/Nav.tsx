@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FileText } from "lucide-react";
 import { getAllPosts } from "@/lib/blog";
 
@@ -15,9 +16,9 @@ export default function Nav() {
   return (
     <header className="sticky top-0 z-50 bg-[#fafafa]/85 backdrop-blur-md border-b border-black/10">
       <div className="mx-auto max-w-3xl px-6 py-3.5 flex items-center justify-between">
-        <a href="/" className="font-display font-semibold text-black tracking-tight">
+        <Link href="/" className="font-display font-semibold text-black tracking-tight">
           Pravin Rajah
-        </a>
+        </Link>
         <nav className="hidden md:flex gap-6 text-sm text-neutral-400">
           {links.map((l) => (
             <a key={l.href} href={l.href} className="hover:text-black transition-colors">
