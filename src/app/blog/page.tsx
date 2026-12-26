@@ -37,7 +37,7 @@ export default function BlogIndex() {
             <div className="flex items-center gap-4 mb-6">
               {/* Active projects link to their page; inactive ones to the repo. */}
               <a
-                href={group.active ? projectHref(group.key) : group.repo}
+                href={group.active ? projectHref(group.key) : group.repo || "/blog/"}
                 {...(group.active ? {} : { target: "_blank", rel: "noreferrer" })}
                 className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500 hover:text-black shrink-0"
               >

@@ -1,7 +1,7 @@
 ---
 title: "Can a decision model make an agent cheaper? Eight rounds on early stopping"
 date: "2026-10-05"
-project: "jev-gate"
+project: "agent-early-stopping"
 stage: checkpoint
 summary: "A simple rule (stop the agent at its first successful edit) cut large-model compute by 50-60%. Three off-the-shelf decision signals, including Open-Jev-2B, did not beat it. A decision head trained on agent states did, by about 3 points on fresh tasks, but missed the stricter bar I set in advance."
 commit: ""

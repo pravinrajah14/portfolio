@@ -45,7 +45,7 @@ export default async function PostPage({ params }: Props) {
             <div className="flex flex-wrap items-center gap-3 mb-4 text-sm text-neutral-500">
               <span className="font-mono">{formatDate(post.date)}</span>
               <a
-                href={project.repo}
+                href={project.repo || (project.active ? projectHref(post.project) : "/blog/")}
                 target="_blank"
                 rel="noreferrer"
                 className="font-mono hover:text-black transition-colors"

@@ -1,4 +1,9 @@
 import Link from "next/link";
+import "katex/dist/katex.min.css";
+import LiveReadme from "@/components/LiveReadme";
+import ResearchCaseStudy from "@/components/ResearchCaseStudy";
+import { getProjectCaseStudy } from "@/lib/project-case-studies";
+import { getProjectReadme } from "@/lib/project-readmes";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import Nav from "@/components/sections/Nav";
@@ -24,6 +29,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function ProjectPage({ params }: Props) {
   const p = getActiveProject((await params).project);
   if (!p) notFound();
+  const [readme, study] = await Promise.all([getProjectReadme(p.key), getProjectCaseStudy(p.key)]);
 
   return (
     <>
@@ -31,7 +37,7 @@ export default async function ProjectPage({ params }: Props) {
       <main className="mx-auto max-w-3xl px-6">
         <section className="pt-16 pb-12">
           <Link href="/#active" className="text-sm text-neutral-400 hover:text-black transition-colors">
-            &larr; Active projects
+            &larr; Selected research
           </Link>
 
           <div className="mt-8 mb-3 text-xs font-mono uppercase tracking-[0.2em] text-neutral-400">
@@ -41,32 +47,23 @@ export default async function ProjectPage({ params }: Props) {
             {p.card.name}
           </h1>
 
-          {p.status && (
-            <p className="text-lg text-black leading-relaxed mb-6">
-              <span className="text-neutral-500">Now: </span>
-              {p.status}
-            </p>
+          {p.repo && (
+            <a
+              href={p.repo}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-sm text-black border-b border-black/40 hover:border-black transition-colors pb-0.5"
+            >
+              Repository on GitHub <ArrowUpRight size={14} />
+            </a>
           )}
-
-          <ul className="space-y-2 mb-6">
-            {p.card.bullets.map((b, i) => (
-              <li key={i} className="flex gap-3 text-neutral-500 leading-relaxed">
-                <span className="text-neutral-400 shrink-0">▸</span>
-                <span>{b}</span>
-              </li>
-            ))}
-          </ul>
-
-          <a
-            href={p.repo}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-sm text-black border-b border-black/40 hover:border-black transition-colors pb-0.5"
-          >
-            Code and full README on GitHub <ArrowUpRight size={14} />
-          </a>
         </section>
 
+        <LiveReadme key={p.key} initial={readme} narrativeCommit={study.commit}>
+          <ResearchCaseStudy study={study} />
+        </LiveReadme>
+
+        {p.posts.length > 0 && (
         <section className="pb-20">
           <div className="flex items-center gap-4 mb-8">
             <span className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500 shrink-0">
@@ -75,9 +72,6 @@ export default async function ProjectPage({ params }: Props) {
             <div className="flex-1 h-px bg-black/10" />
           </div>
 
-          {p.posts.length === 0 ? (
-            <p className="text-neutral-400">No posts yet.</p>
-          ) : (
             <ol className="flex flex-col gap-7">
               {p.posts.map((post) => (
                 <li key={post.slug}>
@@ -94,8 +88,8 @@ export default async function ProjectPage({ params }: Props) {
                 </li>
               ))}
             </ol>
-          )}
         </section>
+        )}
       </main>
     </>
   );

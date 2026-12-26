@@ -43,23 +43,34 @@ export type ResearchProject = {
 };
 
 export const PROJECTS: Record<string, ResearchProject> = {
-  "sim_exploration": {
-    name: "sim_exploration",
-    repo: "https://github.com/pravinrajah14/sim-exploration",
+  "agent-early-stopping": {
+    name: "Agent early stopping (draft)",
+    repo: "",
+    active: false,
+  },
+  "chess-variants": {
+    name: "In-context learning · CS 182 research paper",
+    repo: "https://github.com/anushar27/cs182-chess",
     active: true,
-    status: "Phase 0: baseline and scoreboard, before building a GPU-native model.",
+    status: "Coauthored research on whether example games teach unfamiliar rules or help recognize familiar ones.",
+  },
+  "model-compression": {
+    name: "Mixed-Precision Model Compression",
+    repo: "",
+    active: true,
+    status: "Independent experiments on improving accuracy at nearly 4-bit weight precision without retraining.",
   },
   "jev-gate": {
-    name: "jev-gate",
+    name: "Selective routing",
     repo: "https://github.com/pravinrajah14/jev-exploration",
     active: true,
-    status:
-      "A decision head trained on agent states beat rule-based early stopping by about 3 points on fresh tasks; off-the-shelf decision models, including Open-Jev-2B, did not. In the router, expert purity is still unsolved.",
+    status: "Five-seed synthetic routing and independent fallback experiments; not a production MoE benchmark.",
   },
-  "roadside-headway": {
-    name: "roadside-headway",
-    repo: "https://github.com/pravinrajah14/cv-project",
-    active: false,
+  "sim_exploration": {
+    name: "Accelerator modeling",
+    repo: "https://github.com/pravinrajah14/sim-exploration",
+    active: true,
+    status: "Analytical training-step model calibrated against T4 measurements; per-phase errors expose remaining limitations.",
   },
 };
 

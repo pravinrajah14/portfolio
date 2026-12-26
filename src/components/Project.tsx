@@ -33,7 +33,7 @@ export default function ProjectCard({
           {pageHref ? (
             <Link
               href={pageHref}
-              className="shrink-0 inline-flex items-center gap-1 text-sm text-black border-b border-black/40 hover:border-black transition-colors pb-0.5 whitespace-nowrap"
+              className="shrink-0 inline-flex items-center gap-1 text-sm text-black border-b border-black/40 hover:border-black transition-colors pb-0.5"
             >
               {postCount ? `Research log · ${postCount}` : "Project page"}
               <ArrowUpRight size={14} strokeWidth={2} />
@@ -55,14 +55,13 @@ export default function ProjectCard({
 
         {status && (
           <p className="text-sm text-black leading-relaxed mb-4">
-            <span className="text-neutral-500">Now: </span>
             {status}
           </p>
         )}
 
         <ul className="space-y-2 flex-1">
           {bullets.map((b, i) => (
-            <li key={i} className="flex gap-3 text-sm text-neutral-400 leading-relaxed">
+            <li key={i} className="flex gap-3 text-sm text-neutral-600 leading-relaxed">
               <span className="text-neutral-600 shrink-0">▸</span>
               <span>{b}</span>
             </li>

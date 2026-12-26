@@ -1,254 +1,175 @@
-import { Mail, Github, Linkedin, ArrowUpRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import Nav from "@/components/sections/Nav";
-import Work from "@/components/Work";
-import Project from "@/components/Project";
 import { profile } from "@/data/profile";
-import { getActiveProjects, activeRepoLinks } from "@/lib/projects";
+import { getActiveProjects } from "@/lib/projects";
 import { projectHref } from "@/lib/blog";
 
-function SectionLabel({ title }: { title: string }) {
-  return (
-    <div className="flex items-center gap-4 mb-10">
-      <span className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500 shrink-0">
-        {title}
-      </span>
-      <div className="flex-1 h-px bg-black/10" />
-    </div>
-  );
-}
+const otherStudies: Record<string, string> = {
+  "jev-gate": "I wanted to see when a small model should defer to another model, and whether confidence is actually a helpful signal. This experiment looks at routing and calibration in a controlled synthetic setting.",
+  sim_exploration: "I got curious about whether I could estimate the cost of a training step without running it. I built an analytical model and checked it against accelerator mappings and NVIDIA T4 timings.",
+};
 
-function Tag({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="text-xs font-mono px-2 py-0.5 rounded border border-black/10 text-neutral-400">
-      {children}
-    </span>
-  );
+function ProjectLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return <Link className="personal-link" href={href}>{children} <ArrowUpRight size={14} aria-hidden="true" /></Link>;
 }
 
 export default function Page() {
   const active = getActiveProjects();
-  const activeLinks = activeRepoLinks();
-  const otherProjects = profile.projects.filter((p) => !activeLinks.has(p.link));
+  const chess = active.find((p) => p.key === "chess-variants")!;
+  const compression = active.find((p) => p.key === "model-compression")!;
+  const other = active.filter((p) => p.key in otherStudies);
 
   return (
     <>
       <Nav />
-
-      <main className="mx-auto max-w-3xl px-6">
-        {/* Hero */}
-        <section className="pt-20 pb-16">
-          <div className="text-xs font-mono uppercase tracking-[0.2em] text-neutral-400 mb-5">
-            Berkeley, CA &middot; EECS &apos;28
-          </div>
-
-          <h1 className="font-display text-5xl md:text-6xl font-bold text-black tracking-tight leading-[1.05] mb-5">
-            Pravin Rajah
-          </h1>
-
-          <p className="text-neutral-400 text-lg leading-relaxed max-w-lg mb-8">
-            {profile.tagline} Currently building agent policy tooling with{" "}
-            <span className="text-black">AWS AgentCore</span>; previously interned on AWS
-            Resilience Hub and built ML systems at Oracle and SAP.
+      <main className="personal-home">
+        <section id="about" className="personal-intro">
+          <h1>Hi, I’m Pravin.</h1>
+          <p className="personal-lead">
+            I’m studying Electrical Engineering and Computer Science at UC Berkeley, and I’m interested
+            in how machine learning models actually work.
           </p>
-
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm mb-8">
-            {active.length > 0 && (
-              <a
-                href="#active"
-                className="text-black border-b border-black/40 hover:border-black transition-colors pb-0.5"
-              >
-                Active projects
-              </a>
-            )}
-            <a
-              href="#experience"
-              className="text-black border-b border-black/40 hover:border-black transition-colors pb-0.5"
-            >
-              Experience
-            </a>
-            <a
-              href="#projects"
-              className="text-black border-b border-black/40 hover:border-black transition-colors pb-0.5"
-            >
-              Projects
-            </a>
-            <a
-              href="/Resume.pdf"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-neutral-400 hover:text-black transition-colors"
-            >
-              Resume <ArrowUpRight size={14} />
-            </a>
-          </div>
-
-          <div className="flex items-center gap-5 text-neutral-400">
-            <a
-              href={`mailto:${profile.email}`}
-              aria-label="Email"
-              className="hover:text-black transition-colors"
-            >
-              <Mail size={19} strokeWidth={1.75} />
-            </a>
-            <a
-              href={profile.links.github}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="GitHub"
-              className="hover:text-black transition-colors"
-            >
-              <Github size={19} strokeWidth={1.75} />
-            </a>
-            <a
-              href={profile.links.linkedin}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn"
-              className="hover:text-black transition-colors"
-            >
-              <Linkedin size={19} strokeWidth={1.75} />
-            </a>
+          <p>
+            I like learning the theory behind models, then coming up with small experiments to see how
+            those ideas hold up in practice. Lately I’ve been interested in in-context learning, model
+            compression, efficient inference and agents. Most of the research here is just work I do
+            on my own time because I find it interesting.
+          </p>
+          <p>
+            Right now I’m working with AWS AgentCore through UpSync Consulting on policy authoring and
+            agent evaluation. I was previously a software engineering intern at AWS.
+          </p>
+          <div className="personal-socials" aria-label="Find me online">
+            <a href={`mailto:${profile.email}`}>Email</a>
+            <a href={profile.links.github} target="_blank" rel="noreferrer">GitHub</a>
+            <a href={profile.links.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+            <Link href="/resume/">Resume</Link>
           </div>
         </section>
 
-        {/* Education */}
-        <section id="about" className="pb-16">
-          <SectionLabel title="Education" />
-          <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
-            <div>
-              <div className="font-display font-semibold text-black text-lg">
-                {profile.education.school}
-              </div>
-              <div className="text-neutral-400 text-sm mt-0.5">{profile.education.degree}</div>
+        <section id="active" className="personal-section">
+          <h2>Projects and research</h2>
+          <article className="personal-feature">
+            <div className="personal-project-heading">
+              <h3><Link href={projectHref(chess.key)}>Do Example Games Teach New Rules?</Link></h3>
+              <p>CS 182 research paper · December 2026 · Coauthored</p>
             </div>
-            <span className="text-sm text-neutral-500 whitespace-nowrap">
-              {profile.education.gradDate}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-neutral-500 mb-5">
-            {profile.education.awards.map((a) => (
-              <span key={a}>{a}</span>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {profile.skills.courses.map((c) => (
-              <Tag key={c}>{c}</Tag>
+            <p>
+              This is probably the most interesting project I’ve worked on so far. Our question was whether
+              language models actually learn a new set of rules from examples, or whether the examples just
+              help them recognize something they already know. We evaluated models on unfamiliar chess variants
+              to try to tease those explanations apart.
+            </p>
+            <figure className="personal-figure chess-figure">
+              <Image src="/projects/chess-lineup.webp" alt="Standard chess, diagonal rook, short knight and antichess boards used in the benchmark" width={1376} height={404} sizes="(min-width: 860px) 760px, 94vw" priority />
+              <figcaption>A few of the chess variants we used to change the rules without changing the basic game format.</figcaption>
+            </figure>
+            <p>
+              In a matched-budget, single-seed experiment, Qwen benefited over eight times as much from
+              examples after it had seen the rules during training. We also found that confidence calibration
+              removed 87% of the scratch model’s apparent improvement. The paper goes into what these results
+              do and don’t tell us.
+            </p>
+            <div className="personal-project-links">
+              <ProjectLink href={projectHref(chess.key)}>Read about the paper</ProjectLink>
+              <a className="personal-link" href={chess.repo} target="_blank" rel="noreferrer">Team repository <ArrowUpRight size={14} aria-hidden="true" /></a>
+            </div>
+          </article>
+
+          <article className="personal-project">
+            <div className="personal-project-content">
+              <div className="personal-project-heading">
+                <h3><Link href={projectHref(compression.key)}>How much can we compress a model?</Link></h3>
+                <p>Independent project · Mixed-precision quantization</p>
+              </div>
+              <p>
+                I was curious whether we could keep most of a model at very low precision and recover a
+                meaningful amount of its accuracy by paying closer attention to just a few layers.
+                In simulated quantization on ResNet-18, upgrading 0.396% of weights from 4 to 8 bits
+                raised accuracy from 36.87% to 54.59%.
+              </p>
+              <ProjectLink href={projectHref(compression.key)}>Experiments and findings</ProjectLink>
+            </div>
+            <figure className="personal-figure personal-side-figure">
+              <Image src="/projects/clipping-study.png" alt="ResNet-18 accuracy across clipping and mixed-precision quantization methods" width={1618} height={946} sizes="(min-width: 860px) 270px, 94vw" />
+              <figcaption>Comparing clipping and selective precision.</figcaption>
+            </figure>
+          </article>
+
+          <article id="projects" className="personal-feature personal-text-project">
+            <div className="personal-project-heading">
+              <h3>PintOS</h3>
+              <p>Operating systems coursework · C and x86</p>
+            </div>
+            <p>
+              I spent time implementing the parts of an operating system that we usually take for granted:
+              thread scheduling and priority donation, user processes, demand paging and dynamic stack growth.
+              I also worked on the file system, including extensible inodes, directories and block caching.
+            </p>
+          </article>
+        </section>
+
+        <section id="additional-research" className="personal-section">
+          <h2>A few other things I’ve explored</h2>
+          <div className="personal-notes">
+            {other.map((p) => (
+              <article key={p.key} className="personal-note">
+                <h3><Link href={projectHref(p.key)}>{p.card.name}</Link></h3>
+                <p>{otherStudies[p.key]}</p>
+                <ProjectLink href={projectHref(p.key)}>Research notes</ProjectLink>
+              </article>
             ))}
           </div>
         </section>
 
-        {/* Active projects */}
-        {active.length > 0 && (
-          <section id="active" className="pb-16">
-            <SectionLabel title="Active projects" />
-            <div className="grid md:grid-cols-2 gap-4">
-              {active.map((p) => (
-                <Project
-                  key={p.key}
-                  {...p.card}
-                  status={p.status}
-                  pageHref={projectHref(p.key)}
-                  postCount={p.posts.length}
-                />
+        <section id="experience" className="personal-section personal-experience">
+          <h2>Where I’ve worked</h2>
+          <p>
+            At AWS, I spent my internship working on an internal analytics dashboard for Resilience Hub,
+            mostly on the data and infrastructure side. I redesigned a legacy query pipeline so it could
+            retrieve product-history metrics in under a second. I’m now back working with AWS through UpSync,
+            leading a small team on agent policies, automated reasoning and evaluation.
+          </p>
+          <p>
+            I’ve also consulted with Oracle, where I built a LangGraph agent for outdoor itineraries across
+            3,300+ trails, and SAP, where I developed a retrieval-augmented research assistant. At Berkeleytime,
+            I worked on course notification infrastructure.
+          </p>
+          <p>
+            Outside engineering, I was External Vice President of Berkeley’s EECS Honor Society (HKN) and
+            served on the board of Sierra Service Project.
+          </p>
+          <Link className="personal-link" href="/resume/">
+            More details in my resume <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+        </section>
+
+        <section className="personal-section personal-background">
+          <h2>A bit of background</h2>
+          <p>
+            I’m a Berkeley EECS student graduating in May 2028. My coursework includes machine learning,
+            deep learning, computer vision, operating systems, computer architecture, probability and algorithms.
+          </p>
+          <details>
+            <summary>Languages and tools I’ve worked with</summary>
+            <dl className="personal-skills">
+              {([
+                ["Languages", profile.skills.languages],
+                ["ML / AI", profile.skills.ml],
+                ["Systems & tools", profile.skills.systems],
+              ] as const).map(([label, items]) => (
+                <div key={label}><dt>{label}</dt><dd>{items.join(", ")}</dd></div>
               ))}
-            </div>
-          </section>
-        )}
-
-        {/* Professional Experience */}
-        <section id="experience" className="pb-16">
-          <SectionLabel title="Experience" />
-          <div className="flex flex-col gap-10">
-            {profile.experience.map((e, i) => (
-              <Work key={i} {...e} isLast={i === profile.experience.length - 1} />
-            ))}
-          </div>
+            </dl>
+          </details>
         </section>
 
-        {/* Projects */}
-        <section id="projects" className="pb-16">
-          <SectionLabel title="Projects" />
-          <div className="grid md:grid-cols-2 gap-4">
-            {otherProjects.map((p, i) => (
-              <Project key={i} {...p} />
-            ))}
-          </div>
-        </section>
-
-        {/* Leadership */}
-        <section id="leadership" className="pb-16">
-          <SectionLabel title="Leadership" />
-          <div className="flex flex-col gap-10">
-            {profile.leadership.map((e, i) => (
-              <Work key={i} {...e} isLast={i === profile.leadership.length - 1} />
-            ))}
-          </div>
-        </section>
-
-        {/* Skills */}
-        <section id="skills" className="pb-16">
-          <SectionLabel title="Skills" />
-          <div className="space-y-5">
-            {[
-              { label: "Languages", items: profile.skills.languages },
-              { label: "Frameworks", items: profile.skills.frameworks },
-              {
-                label: "Infra & Data",
-                items: [...profile.skills.tools, ...profile.skills.databases],
-              },
-            ].map(({ label, items }) => (
-              <div key={label} className="flex flex-col sm:flex-row sm:gap-6">
-                <div className="text-xs text-neutral-500 uppercase tracking-wider mb-2 sm:mb-0 sm:w-28 sm:pt-1 shrink-0">
-                  {label}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {items.map((item) => (
-                    <Tag key={item}>{item}</Tag>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Contact */}
-        <section id="contact" className="pb-20">
-          <SectionLabel title="Contact" />
-          <p className="text-neutral-400 text-sm mb-6 max-w-md">
-            Open to new opportunities and interesting conversations — feel free to reach out.
-          </p>
-          <div className="space-y-3 text-sm">
-            {[
-              { label: "Email", href: `mailto:${profile.email}`, text: profile.email, Icon: Mail },
-              {
-                label: "LinkedIn",
-                href: profile.links.linkedin,
-                text: "linkedin.com/in/pravinrajah914",
-                Icon: Linkedin,
-              },
-              {
-                label: "GitHub",
-                href: profile.links.github,
-                text: "github.com/pravinrajah14",
-                Icon: Github,
-              },
-            ].map(({ label, href, text, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target={href.startsWith("mailto") ? undefined : "_blank"}
-                rel="noreferrer"
-                className="flex items-center gap-3 text-neutral-400 hover:text-black transition-colors w-fit"
-              >
-                <Icon size={16} strokeWidth={1.75} />
-                <span>{text}</span>
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <footer className="py-8 text-center text-xs text-neutral-600 font-mono">
-          {profile.name} &middot; {new Date().getFullYear()}
+        <footer id="contact" className="personal-footer">
+          <p>If any of this sounds interesting, I’d love to hear from you.</p>
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <span>{profile.name} · {new Date().getFullYear()}</span>
         </footer>
       </main>
     </>

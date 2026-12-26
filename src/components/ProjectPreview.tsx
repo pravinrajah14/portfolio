@@ -1,4 +1,6 @@
-export type PreviewVariant = "systolic" | "kernel" | "candles" | "nodes" | "road" | "router" | "stop";
+import Image from "next/image";
+
+export type PreviewVariant = "systolic" | "kernel" | "candles" | "nodes" | "road" | "router" | "stop" | "quantization" | "chess";
 
 function Road() {
   return (
@@ -207,6 +209,20 @@ function Stop() {
 }
 
 export default function ProjectPreview({ variant }: { variant: PreviewVariant }) {
+  if (variant === "chess") {
+    return (
+      <div className="relative w-full aspect-[5/2] border-b border-black/10 bg-white overflow-hidden">
+        <Image src="/projects/chess-lineup.webp" alt="Chess variant examples from the research team's benchmark" fill className="object-contain p-2" sizes="(min-width: 768px) 360px, 100vw" />
+      </div>
+    );
+  }
+  if (variant === "quantization") {
+    return (
+      <div className="relative w-full aspect-[5/2] border-b border-black/10 bg-white overflow-hidden">
+        <Image src="/projects/clipping-study.png" alt="ResNet-18 top-1 accuracy across weight quantization methods" fill className="object-contain p-2" sizes="(min-width: 768px) 360px, 100vw" />
+      </div>
+    );
+  }
   const Comp = { systolic: Systolic, kernel: Kernel, candles: Candles, nodes: Nodes, road: Road, router: Router, stop: Stop }[variant];
   return (
     <div className="relative w-full aspect-[5/2] rounded-t-lg border-b border-black/10 bg-black/[0.02] overflow-hidden">

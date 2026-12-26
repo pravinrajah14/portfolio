@@ -3,7 +3,7 @@ import { PROJECTS, activeProjectKeys, getAllPosts, type PostMeta, type ResearchP
 
 export type ActiveProject = ResearchProject & {
   key: string;
-  card: Proj; // the matching entry in profile.projects (matched by repo link)
+  card: Proj; // the matching entry in profile.projects (matched by stable project key)
   posts: PostMeta[]; // oldest first, so the page reads as a story
 };
 
@@ -11,10 +11,10 @@ export function getActiveProjects(): ActiveProject[] {
   const posts = getAllPosts();
   return activeProjectKeys().map((key) => {
     const meta = PROJECTS[key];
-    const card = profile.projects.find((p) => p.link === meta.repo);
+    const card = profile.projects.find((p) => p.key === key);
     if (!card) {
       throw new Error(
-        `active project "${key}" has no entry in profile.projects with link ${meta.repo}`,
+        `active project "${key}" has no entry in profile.projects with key ${key}`,
       );
     }
     return {
@@ -32,7 +32,7 @@ export function getActiveProject(key: string): ActiveProject | undefined {
   return getActiveProjects().find((p) => p.key === key);
 }
 
-// Links of active projects, so the regular Projects grid can skip them.
-export function activeRepoLinks(): Set<string> {
-  return new Set(activeProjectKeys().map((k) => PROJECTS[k].repo));
+// Keys of featured projects, so the remaining project section can skip them.
+export function activeProjectIds(): Set<string> {
+  return new Set(activeProjectKeys());
 }
