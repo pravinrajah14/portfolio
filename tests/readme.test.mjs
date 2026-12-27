@@ -78,3 +78,12 @@ test("the final chess paper figure resolves locally without changing other repos
   const html = await renderReadme({ ...chess, markdown: `![Context gains](${path})` });
   assert.match(html, /src="\/projects\/chess-context-gain\.png"/);
 });
+
+test("an unpublished README draft refreshes to the first public commit", async () => {
+  const draft = { ...snapshot, commit: "", markdown: "# Draft" };
+  const result = await refreshReadme(draft, undefined, async (url) =>
+    url.includes("/commits?") ? response(commit(newer)) :
+      response({ encoding: "base64", content: btoa("# Published") }));
+  assert.equal(result.commit, newer);
+  assert.equal(result.markdown, "# Published");
+});

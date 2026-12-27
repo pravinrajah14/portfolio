@@ -7,6 +7,7 @@ import { getActiveProjects } from "@/lib/projects";
 import { projectHref } from "@/lib/blog";
 
 const otherStudies: Record<string, string> = {
+  "model-compression": "I wanted to see whether carefully choosing which layers receive more bits could recover accuracy without increasing precision everywhere. Selectively upgrading 0.396% of ResNet-18 weights took simulated quantized accuracy from 36.87% to 54.59%.",
   "jev-gate": "I wanted to see when a small model should defer to another model, and whether confidence is actually a helpful signal. This experiment looks at routing and calibration in a controlled synthetic setting.",
   sim_exploration: "I got curious about whether I could estimate the cost of a training step without running it. I built an analytical model and checked it against accelerator mappings and NVIDIA T4 timings.",
 };
@@ -18,7 +19,6 @@ function ProjectLink({ href, children }: { href: string; children: React.ReactNo
 export default function Page() {
   const active = getActiveProjects();
   const chess = active.find((p) => p.key === "chess-variants")!;
-  const compression = active.find((p) => p.key === "model-compression")!;
   const other = active.filter((p) => p.key in otherStudies);
 
   return (
@@ -74,28 +74,24 @@ export default function Page() {
             </p>
             <div className="personal-project-links">
               <ProjectLink href={projectHref(chess.key)}>Read about the paper</ProjectLink>
+              <a className="personal-link" href="/projects/chess-variants-paper.pdf" target="_blank" rel="noreferrer">Full paper (PDF) <ArrowUpRight size={14} aria-hidden="true" /></a>
               <a className="personal-link" href={chess.repo} target="_blank" rel="noreferrer">Team repository <ArrowUpRight size={14} aria-hidden="true" /></a>
             </div>
           </article>
 
-          <article className="personal-project">
-            <div className="personal-project-content">
-              <div className="personal-project-heading">
-                <h3><Link href={projectHref(compression.key)}>How much can we compress a model?</Link></h3>
-                <p>Independent project · Mixed-precision quantization</p>
-              </div>
-              <p>
-                I was curious whether we could keep most of a model at very low precision and recover a
-                meaningful amount of its accuracy by paying closer attention to just a few layers.
-                In simulated quantization on ResNet-18, upgrading 0.396% of weights from 4 to 8 bits
-                raised accuracy from 36.87% to 54.59%.
-              </p>
-              <ProjectLink href={projectHref(compression.key)}>Experiments and findings</ProjectLink>
+          <article className="personal-feature personal-text-project">
+            <div className="personal-project-heading">
+              <h3><Link href="/projects/circuit-evaluation/">Can an AI agent build a fast circuit simulator?</Link></h3>
+              <p>Agent evaluation · Numerical methods · December 2026</p>
             </div>
-            <figure className="personal-figure personal-side-figure">
-              <Image src="/projects/clipping-study.png" alt="ResNet-18 accuracy across clipping and mixed-precision quantization methods" width={1618} height={946} sizes="(min-width: 860px) 270px, 94vw" />
-              <figcaption>Comparing clipping and selective precision.</figcaption>
-            </figure>
+            <p>
+              I wanted to design a coding task where correctness alone was not enough. The agent had
+              to build a transient circuit simulator using only standard-library Python and meet
+              both numerical accuracy and runtime constraints across 20 test circuits. I worked on
+              the task, grader and numerical validation of the reference. Independent checks
+              agreed within 0.16%, and a later local reference recheck passed all 20 circuits.
+            </p>
+            <ProjectLink href="/projects/circuit-evaluation/">How I designed and validated the benchmark</ProjectLink>
           </article>
 
           <article id="projects" className="personal-feature personal-text-project">

@@ -127,6 +127,18 @@ export const profile = {
       preview: "chess",
     },
     {
+      key: "circuit-evaluation",
+      name: "AI Agent Evaluation: Circuit Simulation",
+      bullets: [
+        "Designed a benchmark and grader for AI agents implementing a transient circuit simulator in standard-library Python.",
+        "Defined 20 test circuits with a 30-second runtime cap and 1% normalized RMS error tolerance at every probed node; independent every-cycle integration agreed within 0.16% on 7 nonlinear circuits.",
+        "Developed a reference solver using implicit integration and adaptive cycle acceleration; local recheck passed all 20 circuits with a maximum error of 0.189% and a slowest runtime of 6.19 seconds.",
+      ],
+      link: "",
+      tools: ["Python", "Numerical methods", "Agent evaluation"],
+      preview: "kernel",
+    },
+    {
       key: "model-compression",
       name: "Mixed-Precision Model Compression",
       bullets: [

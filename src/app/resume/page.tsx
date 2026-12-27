@@ -9,14 +9,14 @@ export const metadata = {
   description: "Education, professional experience, research projects, leadership and technical skills.",
 };
 
-const featured = ["chess-variants", "model-compression", "pintos"];
+const featured = ["chess-variants", "circuit-evaluation", "pintos"];
 const projectLabels: Record<string, string> = {
   "chess-variants": "CS 182 Research Paper",
-  "model-compression": "Python, PyTorch",
+  "circuit-evaluation": "Python",
   pintos: "C, x86",
 };
 
-const metric = /(under 1 second|24-hour data-staleness SLA|8 weeks versus a 12-week estimate|4 consultants|10-week technical roadmap|3,300\+ trails|100\+ articles and papers|sub-second query responses|13 variants|494M-parameter|32 independent simulated game outcomes|over 8x more|87%|2,048 held-out images|36\.87% to 54\.59%|0\.396% of model weights|4\.016 bits per weight|15\.48 percentage points|60\+ prospective members|30\+ events|10\+ new event formats|50\+ officers|9 committees)/g;
+const metric = /(under 1 second|24-hour data-staleness SLA|8 weeks versus a 12-week estimate|4 consultants|10-week technical roadmap|3,300\+ trails|100\+ articles and papers|sub-second query responses|13 variants|494M-parameter|32 independent simulated game outcomes|over 8x more|87%|20 test circuits|30-second|1% normalized RMS error|0\.16%|all 20 circuits|0\.189%|6\.19 seconds|60\+ prospective members|30\+ events|10\+ new event formats|50\+ officers|9 committees)/g;
 
 function BulletList({ bullets }: { bullets: string[] }) {
   return (
@@ -51,7 +51,7 @@ function ResearchProject({ project }: { project: Proj }) {
       <div className="resume-entry-top">
         <div>
           <h3>{project.name}</h3>
-          <p className="resume-organization">{projectLabels[project.key]}</p>
+          <p className="resume-organization">{project.key === "chess-variants" ? <a href="/projects/chess-variants-paper.pdf" target="_blank" rel="noreferrer" className="underline underline-offset-2">{projectLabels[project.key]} (PDF)</a> : projectLabels[project.key]}</p>
         </div>
         {project.key !== "pintos" && (
           <Link className="resume-project-link" href={projectHref(project.key)}>

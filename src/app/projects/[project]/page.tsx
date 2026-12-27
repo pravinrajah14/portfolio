@@ -47,6 +47,13 @@ export default async function ProjectPage({ params }: Props) {
             {p.card.name}
           </h1>
 
+          {p.key === "chess-variants" && (
+            <div className="mb-4">
+              <a href="/projects/chess-variants-paper.pdf" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold border-b border-black/40 hover:border-black pb-0.5">
+                Read the full research paper (PDF) <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            </div>
+          )}
           {p.repo && (
             <a
               href={p.repo}

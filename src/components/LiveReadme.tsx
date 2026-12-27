@@ -62,21 +62,21 @@ export default function LiveReadme({ initial, narrativeCommit, children }: { ini
         <div>
           <h2 className="font-display font-semibold text-lg text-black">Repository status</h2>
           <p className="text-sm text-neutral-600 mt-1">
-            README last updated: <time dateTime={current.updatedAt}>{dateText}</time>
-            {" · "}<code className="text-xs">{current.commit.slice(0, 7)}</code>
+            {current.commit ? "README last updated: " : "Draft prepared: "}<time dateTime={current.updatedAt}>{dateText}</time>
+            {!!current.commit && <>{" · "}<code className="text-xs">{current.commit.slice(0, 7)}</code></>}
           </p>
           <p role="status" className="text-xs text-neutral-500 mt-1">
             {!initial.repository ? "Local snapshot · repository not yet public"
               : state === "checking" ? "Checking GitHub for updates…"
               : state === "current" ? "Synced with GitHub"
-              : state === "unavailable" ? "GitHub unavailable · showing last available README"
-              : "Saved README snapshot"}
+              : state === "unavailable" ? (current.commit ? "GitHub unavailable · showing last available README" : "No published README available · showing draft")
+              : current.commit ? "Saved README snapshot" : "Unpublished README draft"}
             {state === "current" && checkedAt && <span> · Checked {new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(checkedAt))} UTC</span>}
           </p>
         </div>
         {initial.repository && (
           <div className="flex items-center gap-4 text-sm">
-            <a href={`https://github.com/${initial.repository}/blob/${current.commit}/README.md`}
+            <a href={current.commit ? `https://github.com/${initial.repository}/blob/${current.commit}/README.md` : `https://github.com/${initial.repository}`}
               target="_blank" rel="noreferrer" className="inline-flex gap-1 items-center text-neutral-600 hover:text-black">
               View source <ArrowUpRight size={14} />
             </a>
@@ -87,7 +87,7 @@ export default function LiveReadme({ initial, narrativeCommit, children }: { ini
           </div>
         )}
       </div>
-        {current.commit !== narrativeCommit && (
+        {narrativeCommit && current.commit !== narrativeCommit && (
           <p role="status" className="text-sm rounded border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
             The README differs from the case study’s source revision. The full README below reflects the latest available repository content; the narrative remains pinned to its stated evidence date.
           </p>
@@ -96,7 +96,7 @@ export default function LiveReadme({ initial, narrativeCommit, children }: { ini
       {children}
       <section id="live-readme" aria-labelledby="readme-heading" className="pb-16 scroll-mt-24 border-t border-black/10 pt-8">
         <h2 id="readme-heading" className="font-display font-semibold text-2xl text-black mb-3">Full project README</h2>
-        <p className="text-sm text-neutral-600 mb-6">Repository source at commit <code>{current.commit.slice(0, 7)}</code>.</p>
+        <p className="text-sm text-neutral-600 mb-6">{current.commit ? <>Repository source at commit <code>{current.commit.slice(0, 7)}</code>.</> : "Draft from the staged repository. This section will update after the first public README is available."}</p>
         <div className="prose prose-neutral max-w-none break-words prose-headings:font-display prose-headings:tracking-tight prose-a:underline-offset-4 prose-img:rounded-lg prose-pre:overflow-x-auto prose-table:text-sm overflow-x-auto"
           dangerouslySetInnerHTML={{ __html: current.html }} />
       </section>
